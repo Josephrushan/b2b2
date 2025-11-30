@@ -1,0 +1,174 @@
+<div class="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+  <div class="w-full max-w-2xl space-y-8">
+    <div>
+      <div class="mx-auto">
+        @if(siteConfigService.authLogoUrl(); as authLogo) {
+          <img [src]="authLogo" alt="Company Logo" class="h-16 w-auto mx-auto">
+        } @else if (siteConfigService.logoUrl(); as logoUrl) {
+          <img [src]="logoUrl" alt="Company Logo" class="h-16 w-auto mx-auto">
+        } @else {
+          <div class="flex items-center justify-center space-x-3">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-primary" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z" />
+              <path fill-rule="evenodd" d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        }
+      </div>
+      <h2 class="mt-6 text-center text-3xl font-bold tracking-tight text-dark-text dark:text-gray-100">
+        Create Your Wholesale Account
+      </h2>
+      <p class="mt-2 text-center text-sm text-medium-text dark:text-gray-400">
+        {{ siteConfigService.authMessage() }}
+      </p>
+      <p class="mt-2 text-center text-sm text-medium-text dark:text-gray-400">
+        Already have an account? <a routerLink="/login" class="font-medium text-primary hover:underline">Sign in</a>
+      </p>
+    </div>
+    <form class="mt-8 space-y-6 bg-white p-8 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Account Credentials -->
+      <fieldset class="space-y-4">
+        <legend class="text-lg font-semibold text-dark-text mb-2 dark:text-gray-200">Account Credentials</legend>
+        <div>
+          <input formControlName="email" type="email" placeholder="Email Address" required 
+            class="relative block w-full appearance-none rounded-md border bg-light-bg px-3 py-3 text-dark-text placeholder-medium-text focus:z-10 focus:outline-none focus:ring-2 focus:ring-inset sm:text-sm dark:bg-gray-700 dark:text-gray-200 dark:placeholder-gray-400"
+            [class.border-light-border]="!(signupForm.get('email')?.invalid && signupForm.get('email')?.touched)"
+            [class.dark:border-gray-600]="!(signupForm.get('email')?.invalid && signupForm.get('email')?.touched)"
+            [class.border-red-500]="signupForm.get('email')?.invalid && signupForm.get('email')?.touched"
+            [class.dark:border-red-500]="signupForm.get('email')?.invalid && signupForm.get('email')?.touched"
+            [class.focus:ring-primary]="!(signupForm.get('email')?.invalid && signupForm.get('email')?.touched)"
+            [class.focus:ring-red-500]="signupForm.get('email')?.invalid && signupForm.get('email')?.touched">
+            @if (signupForm.get('email')?.invalid && (signupForm.get('email')?.dirty || signupForm.get('email')?.touched)) {
+                <div class="text-red-600 text-xs mt-1 dark:text-red-400">
+                    @if (signupForm.get('email')?.hasError('required')) {
+                        <p>Email address is required.</p>
+                    }
+                    @if (signupForm.get('email')?.hasError('email')) {
+                        <p>Please enter a valid email address.</p>
+                    }
+                </div>
+            }
+        </div>
+        
+        <div formGroupName="passwordGroup" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <input formControlName="password" type="password" placeholder="Password (min. 8 characters)" required 
+              class="relative block w-full appearance-none rounded-md border border-light-border bg-light-bg px-3 py-3 text-dark-text placeholder-medium-text focus:z-10 focus:outline-none focus:ring-2 focus:ring-inset sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400"
+              [class.border-light-border]="!(passwordGroup.get('password')?.invalid && passwordGroup.get('password')?.touched)"
+              [class.dark:border-gray-600]="!(passwordGroup.get('password')?.invalid && passwordGroup.get('password')?.touched)"
+              [class.border-red-500]="passwordGroup.get('password')?.invalid && passwordGroup.get('password')?.touched"
+              [class.dark:border-red-500]="passwordGroup.get('password')?.invalid && passwordGroup.get('password')?.touched"
+              [class.focus:ring-primary]="!(passwordGroup.get('password')?.invalid && passwordGroup.get('password')?.touched)"
+              [class.focus:ring-red-500]="passwordGroup.get('password')?.invalid && passwordGroup.get('password')?.touched">
+              @if (passwordGroup.get('password')?.invalid && (passwordGroup.get('password')?.dirty || passwordGroup.get('password')?.touched)) {
+                  <div class="text-red-600 text-xs mt-1 dark:text-red-400">
+                      @if (passwordGroup.get('password')?.hasError('required')) {
+                          <p>Password is required.</p>
+                      }
+                      @if (passwordGroup.get('password')?.hasError('minlength')) {
+                          <p>Password must be at least 8 characters long.</p>
+                      }
+                  </div>
+              }
+          </div>
+          <div>
+            <input formControlName="confirmPassword" type="password" placeholder="Confirm Password" required 
+              class="relative block w-full appearance-none rounded-md border border-light-border bg-light-bg px-3 py-3 text-dark-text placeholder-medium-text focus:z-10 focus:outline-none focus:ring-2 focus:ring-inset sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400"
+              [class.border-light-border]="!(passwordGroup.invalid && passwordGroup.get('confirmPassword')?.touched)"
+              [class.dark:border-gray-600]="!(passwordGroup.invalid && passwordGroup.get('confirmPassword')?.touched)"
+              [class.border-red-500]="passwordGroup.invalid && passwordGroup.get('confirmPassword')?.touched"
+              [class.dark:border-red-500]="passwordGroup.invalid && passwordGroup.get('confirmPassword')?.touched"
+              [class.focus:ring-primary]="!(passwordGroup.invalid && passwordGroup.get('confirmPassword')?.touched)"
+              [class.focus:ring-red-500]="passwordGroup.invalid && passwordGroup.get('confirmPassword')?.touched">
+              @if (passwordGroup.get('confirmPassword')?.hasError('required') && (passwordGroup.get('confirmPassword')?.dirty || passwordGroup.get('confirmPassword')?.touched)) {
+                  <div class="text-red-600 text-xs mt-1 dark:text-red-400">
+                      <p>Please confirm your password.</p>
+                  </div>
+              }
+              @if (passwordGroup.hasError('passwordMismatch') && (passwordGroup.get('confirmPassword')?.dirty || passwordGroup.get('confirmPassword')?.touched)) {
+                  <div class="text-red-600 text-xs mt-1 dark:text-red-400">
+                      <p>Passwords do not match.</p>
+                  </div>
+              }
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Shipping Information -->
+      <fieldset class="space-y-4 pt-4 border-t border-light-border dark:border-gray-600" formGroupName="shipping">
+        <legend class="text-lg font-semibold text-dark-text mb-2 dark:text-gray-200">Shipping Information</legend>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <input formControlName="companyName" placeholder="Company Name" class="bg-slate-100 p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:border-primary dark:bg-gray-700 dark:text-gray-200"
+            [class.border-light-border]="!signupForm.get('shipping.companyName')?.invalid || !signupForm.get('shipping.companyName')?.touched" [class.dark:border-gray-600]="!signupForm.get('shipping.companyName')?.invalid || !signupForm.get('shipping.companyName')?.touched" [class.border-red-500]="signupForm.get('shipping.companyName')?.invalid && signupForm.get('shipping.companyName')?.touched" [class.dark:border-red-500]="signupForm.get('shipping.companyName')?.invalid && signupForm.get('shipping.companyName')?.touched" [class.focus:ring-primary]="!signupForm.get('shipping.companyName')?.invalid" [class.focus:ring-red-500]="signupForm.get('shipping.companyName')?.invalid && signupForm.get('shipping.companyName')?.touched">
+            @if (signupForm.get('shipping.companyName')?.hasError('required') && (signupForm.get('shipping.companyName')?.dirty || signupForm.get('shipping.companyName')?.touched)) {
+              <p class="text-red-600 text-xs mt-1 dark:text-red-400">Company name is required.</p>
+            }
+          </div>
+          <div>
+            <input formControlName="contactName" placeholder="Contact Name" class="bg-slate-100 p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:border-primary dark:bg-gray-700 dark:text-gray-200"
+            [class.border-light-border]="!signupForm.get('shipping.contactName')?.invalid || !signupForm.get('shipping.contactName')?.touched" [class.dark:border-gray-600]="!signupForm.get('shipping.contactName')?.invalid || !signupForm.get('shipping.contactName')?.touched" [class.border-red-500]="signupForm.get('shipping.contactName')?.invalid && signupForm.get('shipping.contactName')?.touched" [class.dark:border-red-500]="signupForm.get('shipping.contactName')?.invalid && signupForm.get('shipping.contactName')?.touched" [class.focus:ring-primary]="!signupForm.get('shipping.contactName')?.invalid" [class.focus:ring-red-500]="signupForm.get('shipping.contactName')?.invalid && signupForm.get('shipping.contactName')?.touched">
+            @if (signupForm.get('shipping.contactName')?.hasError('required') && (signupForm.get('shipping.contactName')?.dirty || signupForm.get('shipping.contactName')?.touched)) {
+              <p class="text-red-600 text-xs mt-1 dark:text-red-400">Contact name is required.</p>
+            }
+          </div>
+          <div class="sm:col-span-2">
+            <input formControlName="address" placeholder="Shipping Address" class="bg-slate-100 p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:border-primary dark:bg-gray-700 dark:text-gray-200"
+            [class.border-light-border]="!signupForm.get('shipping.address')?.invalid || !signupForm.get('shipping.address')?.touched" [class.dark:border-gray-600]="!signupForm.get('shipping.address')?.invalid || !signupForm.get('shipping.address')?.touched" [class.border-red-500]="signupForm.get('shipping.address')?.invalid && signupForm.get('shipping.address')?.touched" [class.dark:border-red-500]="signupForm.get('shipping.address')?.invalid && signupForm.get('shipping.address')?.touched" [class.focus:ring-primary]="!signupForm.get('shipping.address')?.invalid" [class.focus:ring-red-500]="signupForm.get('shipping.address')?.invalid && signupForm.get('shipping.address')?.touched">
+            @if (signupForm.get('shipping.address')?.hasError('required') && (signupForm.get('shipping.address')?.dirty || signupForm.get('shipping.address')?.touched)) {
+              <p class="text-red-600 text-xs mt-1 dark:text-red-400">Shipping address is required.</p>
+            }
+          </div>
+          <div>
+            <input formControlName="city" placeholder="City" class="bg-slate-100 p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:border-primary dark:bg-gray-700 dark:text-gray-200"
+            [class.border-light-border]="!signupForm.get('shipping.city')?.invalid || !signupForm.get('shipping.city')?.touched" [class.dark:border-gray-600]="!signupForm.get('shipping.city')?.invalid || !signupForm.get('shipping.city')?.touched" [class.border-red-500]="signupForm.get('shipping.city')?.invalid && signupForm.get('shipping.city')?.touched" [class.dark:border-red-500]="signupForm.get('shipping.city')?.invalid && signupForm.get('shipping.city')?.touched" [class.focus:ring-primary]="!signupForm.get('shipping.city')?.invalid" [class.focus:ring-red-500]="signupForm.get('shipping.city')?.invalid && signupForm.get('shipping.city')?.touched">
+            @if (signupForm.get('shipping.city')?.hasError('required') && (signupForm.get('shipping.city')?.dirty || signupForm.get('shipping.city')?.touched)) {
+              <p class="text-red-600 text-xs mt-1 dark:text-red-400">City is required.</p>
+            }
+          </div>
+          <div>
+            <input formControlName="state" placeholder="State / Province" class="bg-slate-100 p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:border-primary dark:bg-gray-700 dark:text-gray-200"
+            [class.border-light-border]="!signupForm.get('shipping.state')?.invalid || !signupForm.get('shipping.state')?.touched" [class.dark:border-gray-600]="!signupForm.get('shipping.state')?.invalid || !signupForm.get('shipping.state')?.touched" [class.border-red-500]="signupForm.get('shipping.state')?.invalid && signupForm.get('shipping.state')?.touched" [class.dark:border-red-500]="signupForm.get('shipping.state')?.invalid && signupForm.get('shipping.state')?.touched" [class.focus:ring-primary]="!signupForm.get('shipping.state')?.invalid" [class.focus:ring-red-500]="signupForm.get('shipping.state')?.invalid && signupForm.get('shipping.state')?.touched">
+            @if (signupForm.get('shipping.state')?.hasError('required') && (signupForm.get('shipping.state')?.dirty || signupForm.get('shipping.state')?.touched)) {
+              <p class="text-red-600 text-xs mt-1 dark:text-red-400">State / Province is required.</p>
+            }
+          </div>
+          <div>
+            <input formControlName="zipCode" placeholder="ZIP / Postal Code" class="bg-slate-100 p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:border-primary dark:bg-gray-700 dark:text-gray-200"
+            [class.border-light-border]="!signupForm.get('shipping.zipCode')?.invalid || !signupForm.get('shipping.zipCode')?.touched" [class.dark:border-gray-600]="!signupForm.get('shipping.zipCode')?.invalid || !signupForm.get('shipping.zipCode')?.touched" [class.border-red-500]="signupForm.get('shipping.zipCode')?.invalid && signupForm.get('shipping.zipCode')?.touched" [class.dark:border-red-500]="signupForm.get('shipping.zipCode')?.invalid && signupForm.get('shipping.zipCode')?.touched" [class.focus:ring-primary]="!signupForm.get('shipping.zipCode')?.invalid" [class.focus:ring-red-500]="signupForm.get('shipping.zipCode')?.invalid && signupForm.get('shipping.zipCode')?.touched">
+            @if (signupForm.get('shipping.zipCode')?.hasError('required') && (signupForm.get('shipping.zipCode')?.dirty || signupForm.get('shipping.zipCode')?.touched)) {
+              <p class="text-red-600 text-xs mt-1 dark:text-red-400">ZIP / Postal code is required.</p>
+            }
+          </div>
+          <div class="sm:col-span-2">
+            <input formControlName="whatsapp" placeholder="WhatsApp Number (Optional)" class="bg-slate-100 p-3 rounded-md w-full border border-light-border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+          </div>
+        </div>
+      </fieldset>
+
+      @if (signupError()) {
+        <div class="bg-red-100 border border-red-300 text-red-700 px-4 py-3 rounded-md text-sm dark:bg-red-900/20 dark:border-red-500/30 dark:text-red-400">
+          {{ signupError() }}
+        </div>
+      }
+
+      <div>
+        <button type="submit" [disabled]="signupForm.invalid || isSubmitting()"
+          class="group relative flex w-full justify-center rounded-md border border-transparent bg-primary py-3 px-4 text-sm font-semibold text-white hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-white disabled:opacity-50 disabled:cursor-not-allowed dark:focus:ring-offset-gray-800">
+          @if(isSubmitting()) {
+            <span class="flex items-center justify-center">
+              <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Creating Account...
+            </span>
+          } @else {
+            <span>Sign Up</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

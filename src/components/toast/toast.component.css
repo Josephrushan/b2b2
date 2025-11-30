@@ -1,0 +1,30 @@
+@keyframes toast-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.toast-item {
+  animation: toast-in 0.5s ease-out forwards;
+}
+
+/* This is a placeholder for a potential future "hiding" state before removal */
+.toast-item.hiding {
+  animation: toast-out 0.5s ease-in forwards;
+}

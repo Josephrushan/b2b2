@@ -1,0 +1,118 @@
+<div class="max-w-4xl mx-auto">
+  @if(order(); as o) {
+  <div class="bg-white p-5 lg:p-8 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between sm:items-center border-b border-light-border pb-4 mb-6 dark:border-gray-600">
+      <div>
+        <h2 class="text-2xl font-bold text-dark-text dark:text-gray-100">Order Details</h2>
+        <p class="mt-1 text-medium-text font-mono dark:text-gray-400">{{ o.id }}</p>
+      </div>
+      <div class="mt-4 sm:mt-0">
+        <span class="px-4 py-2 text-sm font-semibold rounded-full" [class]="getStatusClass(o.status)">
+          {{ o.status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Order Info Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div class="bg-slate-50 p-4 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+        <h3 class="font-semibold text-dark-text mb-2 dark:text-gray-200">Shipping Address</h3>
+        <address class="not-italic text-medium-text text-sm space-y-1 dark:text-gray-300">
+          <p class="font-bold">{{o.shippingAddress.companyName}}</p>
+          <p>{{o.shippingAddress.contactName}}</p>
+          <p>{{o.shippingAddress.address}}</p>
+          <p>{{o.shippingAddress.city}}, {{o.shippingAddress.state}} {{o.shippingAddress.zipCode}}</p>
+          @if(o.shippingAddress.whatsapp) {
+            <p class="pt-1">WhatsApp: {{o.shippingAddress.whatsapp}}</p>
+          }
+        </address>
+      </div>
+      <div class="bg-slate-50 p-4 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+        <h3 class="font-semibold text-dark-text mb-2 dark:text-gray-200">Order Summary</h3>
+        <dl class="text-medium-text text-sm space-y-2 dark:text-gray-300">
+          <div class="flex justify-between">
+            <dt>Order Date</dt>
+            <dd class="font-medium text-dark-text dark:text-gray-200">{{ o.date }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt>User Email</dt>
+            <dd class="font-medium text-dark-text dark:text-gray-200">{{ o.userEmail }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt>Payment Method</dt>
+            <dd class="font-medium text-dark-text capitalize dark:text-gray-200">{{ o.paymentMethod }}</dd>
+          </div>
+          <div class="flex justify-between text-lg">
+            <dt class="font-bold text-dark-text dark:text-gray-100">Total</dt>
+            <dd class="font-bold text-dark-text dark:text-gray-100">{{ o.total | currency:'ZAR':'symbol' }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+    
+    <!-- Admin Actions -->
+    @if(authService.isAdmin()) {
+      <div class="mb-6 p-4 rounded-lg bg-primary/5 border border-primary/20">
+         <h3 class="font-semibold text-dark-text mb-2 dark:text-gray-200">Admin Actions</h3>
+         <div class="flex items-center space-x-2">
+            <label for="status-update" class="text-sm text-medium-text dark:text-gray-300">Update Status:</label>
+            <select id="status-update" [value]="o.status" (change)="updateStatus($event)" class="bg-white p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+              @for(status of orderStatuses; track status) {
+                <option [value]="status">{{status}}</option>
+              }
+            </select>
+         </div>
+      </div>
+    }
+
+    <!-- Items List -->
+    <div>
+      <h3 class="text-lg font-bold text-dark-text mb-4 dark:text-gray-100">Items in this Order</h3>
+      <div class="space-y-3">
+        @for(item of o.items; track item.productId + item.variantId) {
+          <div class="flex items-center space-x-4 p-3 bg-slate-50 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+            <img [src]="item.imageUrl" [alt]="item.name" class="w-16 h-16 object-cover rounded-md" />
+            <div class="flex-grow">
+              <p class="font-semibold text-dark-text dark:text-gray-200">{{ item.name }}</p>
+              <p class="text-sm text-medium-text dark:text-gray-400">{{ item.variantName }}</p>
+              <p class="text-sm text-medium-text dark:text-gray-400">Qty: {{ item.quantity }}</p>
+            </div>
+            <div class="text-right">
+                <p class="font-semibold text-dark-text dark:text-gray-200">{{ item.price * item.quantity | currency:'ZAR':'symbol' }}</p>
+                <p class="text-sm text-medium-text dark:text-gray-400">{{ item.price | currency:'ZAR':'symbol' }} / unit at time of purchase</p>
+            </div>
+          </div>
+        } @empty {
+           <p class="text-medium-text text-center py-4 dark:text-gray-400">Item details not available for this order.</p>
+        }
+      </div>
+    </div>
+
+     <!-- Footer Actions -->
+    <div class="mt-8 pt-6 border-t border-light-border dark:border-gray-600 flex items-center justify-between">
+      <button (click)="goBack()" class="text-primary font-semibold hover:underline">
+        &larr; Back to Orders
+      </button>
+       <a routerLink="/shop" class="bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors">
+        Shop Again
+      </a>
+    </div>
+
+  </div>
+  } @else if (order() === null) {
+     <div class="text-center py-16 px-6 bg-white rounded-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+      <h3 class="text-lg font-medium text-dark-text dark:text-gray-200">Order not found</h3>
+      <p class="mt-1 text-sm text-medium-text dark:text-gray-400">
+        The order you are looking for does not exist.
+      </p>
+      <a routerLink="/orders" class="mt-4 inline-block bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors">
+        Back to Orders
+      </a>
+    </div>
+  } @else {
+     <div class="text-center py-16 px-6 bg-white rounded-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+      <h3 class="text-lg font-medium text-dark-text dark:text-gray-200">Loading order details...</h3>
+    </div>
+  }
+</div>

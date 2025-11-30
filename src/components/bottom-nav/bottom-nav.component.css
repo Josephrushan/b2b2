@@ -1,0 +1,68 @@
+@keyframes pop-bubble {
+  0% {
+    transform: scale(0) translate(-50%, -50%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6) translate(var(--tx, -50%), var(--ty, -50%));
+    opacity: 0;
+  }
+}
+
+.bubble-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none; /* Don't interfere with clicks */
+}
+
+.bubble-container span {
+  position: absolute;
+  background-color: black;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0);
+  top: 50%;
+  left: 50%;
+  /* The animation will be applied by the activating class */
+}
+
+a.is-activating .bubble-container span {
+  animation: pop-bubble 0.6s ease-out;
+}
+
+/* Position, delay, and define outward movement for each bubble */
+.bubble-container span:nth-child(1) {
+  width: 9px; height: 9px;
+  animation-delay: 0s;
+  --tx: -35px; --ty: -30px;
+}
+
+.bubble-container span:nth-child(2) {
+  width: 6px; height: 6px;
+  animation-delay: 0.1s;
+  --tx: 40px; --ty: -25px;
+}
+
+.bubble-container span:nth-child(3) {
+  width: 8px; height: 8px;
+  animation-delay: 0.05s;
+  --tx: 30px; --ty: 35px;
+}
+
+.bubble-container span:nth-child(4) {
+  width: 5px; height: 5px;
+  animation-delay: 0.2s;
+  --tx: -25px; --ty: 40px;
+}
+
+.bubble-container span:nth-child(5) {
+  width: 7px; height: 7px;
+  animation-delay: 0.15s;
+  --tx: 0px; --ty: -40px;
+}

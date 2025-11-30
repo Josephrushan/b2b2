@@ -1,0 +1,56 @@
+<div
+  class="relative h-screen w-screen bg-cover bg-center text-white animate-fade-in select-none"
+  [style.backgroundImage]="siteConfigService.splashBackgroundType() === 'image' ? 'url(' + heroImageUrl() + ')' : 'none'"
+  [style.backgroundColor]="siteConfigService.splashBackgroundType() === 'color' ? siteConfigService.splashBackgroundColor() : ''">
+  
+  <div class="absolute inset-0 bg-black/40"></div>
+
+  <div class="relative z-10 flex h-full flex-col items-center justify-center p-4 text-center">
+    
+    <div class="mb-8 logo-glow rounded-full">
+        @if(authLogoUrl(); as authLogo) {
+          <img [src]="authLogo" alt="Company Logo" class="h-20 w-20 object-cover rounded-full mx-auto drop-shadow-lg">
+        } @else if (logoUrl(); as logoUrl) {
+          <img [src]="logoUrl" alt="Company Logo" class="h-20 w-20 object-cover rounded-full mx-auto drop-shadow-lg">
+        } @else {
+          <div class="flex items-center justify-center h-20 w-20 drop-shadow-lg bg-gray-700/50 rounded-full">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z" />
+              <path fill-rule="evenodd" d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        }
+    </div>
+
+    @if (splashTitleType() === 'text') {
+      <h1 class="text-3xl font-extrabold tracking-tight md:text-4xl drop-shadow-md" [innerHTML]="splashTitle()">
+      </h1>
+    } @else if (splashTitleSvgUrl(); as svgUrl) {
+      <img [src]="svgUrl" alt="Title" class="h-16 w-auto max-w-sm mx-auto drop-shadow-md">
+    }
+    
+    <p class="mt-4 max-w-xl text-lg text-white/90 drop-shadow-sm" [innerHTML]="splashSubtitle()">
+    </p>
+
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 w-full max-w-xs px-4">
+        <div class="relative w-full h-14 bg-white/20 rounded-full flex items-center p-1 backdrop-blur-sm">
+            <!-- Sliding background -->
+            <div class="absolute h-[calc(100%-0.5rem)] w-[calc(50%-0.25rem)] bg-white rounded-full shadow-lg transition-transform duration-300 ease-in-out"
+                 [style.transform]="activeView() === 'signup' ? 'translateX(calc(100% + 0.25rem))' : 'none'">
+            </div>
+            
+            <!-- Buttons -->
+            <button (click)="goTo('login')" class="relative z-10 w-1/2 h-full text-center font-semibold transition-colors duration-300"
+                    [class.text-gray-800]="activeView() === 'login'"
+                    [class.text-white]="activeView() !== 'login'">
+                Login
+            </button>
+            <button (click)="goTo('signup')" class="relative z-10 w-1/2 h-full text-center font-semibold transition-colors duration-300"
+                    [class.text-gray-800]="activeView() === 'signup'"
+                    [class.text-white]="activeView() !== 'signup'">
+                Sign Up
+            </button>
+        </div>
+    </div>
+  </div>
+</div>

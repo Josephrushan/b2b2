@@ -1,0 +1,136 @@
+<div class="max-w-4xl mx-auto">
+  @if(order(); as o) {
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+      <div>
+        <h2 class="text-3xl font-bold text-dark-text dark:text-gray-100">Order Confirmed!</h2>
+        <p class="mt-1 text-medium-text dark:text-gray-400">Thank you for your purchase. Here is a summary of your invoice.</p>
+      </div>
+       <button (click)="downloadPDF()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+        </svg>
+        <span>Download as PDF</span>
+      </button>
+    </div>
+
+    <!-- Invoice Content -->
+    <div id="invoice-content" class="bg-white p-5 lg:p-8 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+      <!-- Header -->
+      <div class="flex justify-between items-start pb-6 border-b border-light-border dark:border-gray-700">
+        <div>
+           @if(siteConfigService.invoiceLogoUrl() || siteConfigService.logoUrl(); as logo) {
+            <img [src]="logo" alt="Invoice Logo" class="h-16 w-auto mb-4">
+           }
+           <pre class="text-xs text-medium-text whitespace-pre-wrap font-sans dark:text-gray-400">{{ siteConfigService.receiptHeader() }}</pre>
+        </div>
+        <div class="text-right">
+          <h3 class="text-2xl font-bold text-dark-text dark:text-gray-200">{{ siteConfigService.invoiceTitle() }}</h3>
+          <p class="text-medium-text font-mono mt-1 dark:text-gray-400">{{o.id}}</p>
+          <p class="text-sm text-medium-text mt-2 dark:text-gray-400">Date: {{o.date}}</p>
+        </div>
+      </div>
+
+      <!-- Customer Info -->
+      <div class="grid grid-cols-2 gap-4 py-6">
+        <div>
+          <h4 class="text-sm font-semibold text-medium-text uppercase tracking-wider dark:text-gray-400">{{ siteConfigService.invoiceBillToLabel() }}</h4>
+          <address class="not-italic text-dark-text mt-2 dark:text-gray-200">
+            <p class="font-bold">{{o.shippingAddress.companyName}}</p>
+            <p>{{o.shippingAddress.contactName}}</p>
+            <p>{{o.shippingAddress.address}}</p>
+            <p>{{o.shippingAddress.city}}, {{o.shippingAddress.state}} {{o.shippingAddress.zipCode}}</p>
+          </address>
+        </div>
+        <div class="text-right">
+            <h4 class="text-sm font-semibold text-medium-text uppercase tracking-wider dark:text-gray-400">{{ siteConfigService.invoicePaymentMethodLabel() }}</h4>
+            <p class="capitalize mt-2 text-dark-text dark:text-gray-200">{{o.paymentMethod}}</p>
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-100 dark:bg-gray-700/50">
+            <tr>
+              <th class="p-3 text-left font-semibold text-dark-text rounded-l-lg dark:text-gray-200">{{ siteConfigService.invoiceItemLabel() }}</th>
+              <th class="p-3 text-center font-semibold text-dark-text dark:text-gray-200">{{ siteConfigService.invoiceQuantityLabel() }}</th>
+              <th class="p-3 text-right font-semibold text-dark-text dark:text-gray-200">{{ siteConfigService.invoiceUnitPriceLabel() }}</th>
+              <th class="p-3 text-right font-semibold text-dark-text rounded-r-lg dark:text-gray-200">{{ siteConfigService.invoiceTotalLabel() }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for(item of o.items; track item.productId + item.variantId) {
+              <tr class="border-b border-light-border dark:border-gray-700">
+                <td class="p-3 text-dark-text dark:text-gray-200">
+                  <p class="font-medium">{{item.name}}</p>
+                  <p class="text-xs text-medium-text dark:text-gray-400">{{item.variantName}}</p>
+                  <p class="text-xs text-medium-text capitalize dark:text-gray-400">/ {{item.unit}}</p>
+                </td>
+                <td class="p-3 text-center text-medium-text dark:text-gray-300">{{item.quantity}}</td>
+                <td class="p-3 text-right text-medium-text dark:text-gray-300">{{item.price | currency:'ZAR':'symbol'}}</td>
+                <td class="p-3 text-right font-medium text-dark-text dark:text-gray-200">{{item.price * item.quantity | currency:'ZAR':'symbol'}}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Totals -->
+      <div class="flex justify-end mt-6">
+        <div class="w-full max-w-xs space-y-2">
+           <div class="flex justify-between text-medium-text dark:text-gray-300">
+            <span>{{ siteConfigService.invoiceSubtotalLabel() }}</span>
+            <span class="font-medium text-dark-text dark:text-gray-200">{{ o.total | currency:'ZAR':'symbol' }}</span>
+          </div>
+           <div class="flex justify-between text-medium-text dark:text-gray-300">
+            <span>{{ siteConfigService.invoiceShippingLabel() }}</span>
+            <span class="font-medium text-dark-text dark:text-gray-200">TBD</span>
+          </div>
+          <div class="flex justify-between text-xl font-bold text-dark-text border-t-2 border-primary pt-2 mt-2 dark:text-gray-100">
+            <span>{{ siteConfigService.invoiceGrandTotalLabel() }}</span>
+            <span>{{ o.total | currency:'ZAR':'symbol' }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Payment Instructions -->
+      @if (siteConfigService.paymentInstructions(); as instructions) {
+        @if(instructions.bankName) {
+            <div class="mt-8 pt-6 border-t border-light-border dark:border-gray-700">
+              <h4 class="text-sm font-semibold text-medium-text uppercase tracking-wider mb-3 dark:text-gray-400">{{ siteConfigService.invoicePaymentInstructionsLabel() }}</h4>
+              <div class="text-sm text-dark-text p-4 bg-slate-50 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700 dark:text-gray-200">
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                  <dt class="font-medium text-medium-text dark:text-gray-400">Bank:</dt>
+                  <dd>{{instructions.bankName}}</dd>
+                  <dt class="font-medium text-medium-text dark:text-gray-400">Account Name:</dt>
+                  <dd>{{instructions.accountName}}</dd>
+                  <dt class="font-medium text-medium-text dark:text-gray-400">Account Number:</dt>
+                  <dd>{{instructions.accountNumber}}</dd>
+                  <dt class="font-medium text-medium-text dark:text-gray-400">Branch Code:</dt>
+                  <dd>{{instructions.branchCode}}</dd>
+                </dl>
+                <p class="text-xs text-medium-text mt-4 dark:text-gray-400">Please use your Order ID as the payment reference.</p>
+              </div>
+            </div>
+        }
+      }
+      
+      <!-- Footer -->
+      <div class="mt-8 pt-6 text-center border-t border-light-border dark:border-gray-700">
+        <pre class="text-xs text-medium-text whitespace-pre-wrap font-sans dark:text-gray-400">{{ siteConfigService.receiptFooter() }}</pre>
+      </div>
+
+    </div>
+  } @else if(order() === null) {
+    <div class="mt-6 bg-white p-8 rounded-md border border-light-border text-center dark:bg-gray-800 dark:border-gray-700">
+      <h3 class="text-lg font-medium text-dark-text dark:text-gray-200">Order Not Found</h3>
+      <p class="mt-1 text-sm text-medium-text dark:text-gray-400">
+        We couldn't find an order with that ID.
+      </p>
+    </div>
+  } @else {
+    <div class="mt-6 bg-white p-8 rounded-md border border-light-border text-center dark:bg-gray-800 dark:border-gray-700">
+      <p class="text-lg text-medium-text dark:text-gray-400">Loading order details...</p>
+    </div>
+  }
+</div>

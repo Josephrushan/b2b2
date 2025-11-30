@@ -1,0 +1,46 @@
+<a [routerLink]="['/product', product().id]" class="block cursor-pointer group">
+  <div class="bg-white rounded-2xl shadow-md border border-light-border overflow-hidden flex flex-col h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:scale-105 dark:bg-gray-800 dark:border-gray-700">
+    <div class="relative overflow-hidden aspect-square">
+      <img [src]="product().variants[0]?.imageUrl" [alt]="product().name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+      <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+        <button (click)="onQuickView($event)" [attr.aria-label]="'Quick view for ' + product().name" class="bg-white/90 text-dark-text font-bold py-2 px-4 rounded-full backdrop-blur-sm hover:bg-white transition-colors">
+          Quick View
+        </button>
+      </div>
+      @if (totalStock() === 0) {
+        <div class="absolute top-3 left-3 bg-gray-500 text-white text-xs font-bold px-2 py-1 rounded-full z-10">OUT OF STOCK</div>
+      } @else if (product().salePrice) {
+        <div class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full z-10">SALE</div>
+      }
+    </div>
+    <div class="p-4 flex-grow flex flex-col">
+      <h4 class="text-sm font-bold text-dark-text truncate group-hover:text-primary transition-colors dark:text-gray-100 dark:group-hover:text-primary">{{ product().name }}</h4>
+      
+      <div class="flex items-end justify-between mt-3">
+        <div>
+          @if (product().variants[0]?.price || product().salePrice) {
+            <p class="text-lg font-semibold text-red-600 dark:text-red-400">
+              {{ (product().variants[0]?.price || product().salePrice) | currency:'ZAR':'symbol' }}
+            </p>
+            <p class="text-xs font-normal text-medium-text line-through">{{ product().price | currency:'ZAR':'symbol' }}</p>
+          } @else {
+            <p class="text-lg font-semibold text-primary">
+              {{ product().price | currency:'ZAR':'symbol' }}
+            </p>
+          }
+        </div>
+        <button 
+          (click)="onAddToCart($event)"
+          [disabled]="totalStock() === 0"
+          [attr.aria-label]="'Add ' + product().name + ' to cart'"
+          class="relative w-10 h-10 flex items-center justify-center bg-primary text-white rounded-full hover:bg-primary-hover transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white focus:ring-primary overflow-hidden dark:focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed">
+            <span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" />
+              </svg>
+            </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</a>

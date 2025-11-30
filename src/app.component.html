@@ -1,0 +1,19 @@
+@if (!isFirebaseConfigured()) {
+  <div class="fixed top-0 left-0 right-0 z-[100] bg-red-600 text-white p-4 text-center shadow-lg text-sm">
+    <strong class="font-bold">Configuration Error:</strong> The application is not connected to Firebase. Please update your credentials in <code>src/services/firebase.service.ts</code> to enable all features.
+  </div>
+}
+<div class="min-h-screen flex flex-col" [class.pt-16]="!isFirebaseConfigured()">
+  @if(showLayout()) {
+    <app-header></app-header>
+  }
+  
+  <main [class]="showLayout() ? 'pt-20 flex-grow container mx-auto px-4 lg:px-6 pb-28 md:pb-6' : 'flex-grow'">
+    <router-outlet></router-outlet>
+  </main>
+
+  @if(showLayout()) {
+    <app-bottom-nav></app-bottom-nav>
+  }
+</div>
+<app-toast></app-toast>

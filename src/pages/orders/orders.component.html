@@ -1,0 +1,62 @@
+<div class="bg-white p-5 lg:p-8 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+  <div class="border-b border-light-border pb-4 mb-6 dark:border-gray-600">
+    <h2 class="text-2xl font-bold text-dark-text dark:text-gray-100">Your Order History</h2>
+    <p class="mt-1 text-medium-text dark:text-gray-400">View and track your past wholesale orders.</p>
+  </div>
+  
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[600px] text-sm text-left text-medium-text dark:text-gray-300">
+      <thead class="text-xs text-dark-text uppercase bg-slate-100 dark:bg-gray-700 dark:text-gray-400">
+        <tr>
+          <th scope="col" class="px-6 py-3 rounded-l-lg">
+            Order ID
+          </th>
+          <th scope="col" class="px-6 py-3">
+            Date
+          </th>
+          <th scope="col" class="px-6 py-3">
+            Status
+          </th>
+          <th scope="col" class="px-6 py-3 text-right">
+            Total
+          </th>
+           <th scope="col" class="px-6 py-3 text-right rounded-r-lg">
+            
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of orders(); track order.id) {
+          <tr class="bg-white hover:bg-slate-50 transition-colors duration-200 border-b border-light-border last:border-b-0 dark:bg-gray-800 dark:hover:bg-gray-700/50 dark:border-gray-700">
+            <th scope="row" class="px-6 py-4 font-medium text-primary whitespace-nowrap">
+               <a [routerLink]="['/order', order.id]" class="hover:underline">{{ order.id }}</a>
+            </th>
+            <td class="px-6 py-4">
+              {{ order.date }}
+            </td>
+            <td class="px-6 py-4">
+              <span class="px-3 py-1 text-xs font-semibold rounded-full" [class]="getStatusClass(order.status)">
+                {{ order.status }}
+              </span>
+            </td>
+            <td class="px-6 py-4 font-semibold text-dark-text text-right dark:text-gray-100">
+              {{ order.total | currency:'ZAR':'symbol' }}
+            </td>
+            <td class="px-6 py-4 text-right">
+               <a [routerLink]="['/order', order.id]" class="font-medium text-primary hover:underline">View Order</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="text-center py-16 px-6">
+              <h3 class="text-lg font-medium text-dark-text dark:text-gray-200">No Orders Found</h3>
+              <p class="mt-1 text-sm text-medium-text dark:text-gray-400">
+                You have not placed any orders yet.
+              </p>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

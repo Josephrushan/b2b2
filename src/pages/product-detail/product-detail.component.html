@@ -1,0 +1,172 @@
+<div class="pb-24 md:pb-0">
+  @if (product(); as p) {
+    <div class="bg-white rounded-lg shadow-lg border border-light-border overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+      <!-- Image Header -->
+      <div class="relative h-64 md:h-80 w-full">
+        <img [src]="selectedVariant()?.imageUrl || p.variants[0]?.imageUrl" [alt]="p.name" class="w-full h-full object-cover">
+
+        <!-- Header Icons -->
+        <div class="absolute top-4 left-4">
+          <button (click)="goBack()" aria-label="Go back to previous page" class="bg-black/40 text-white rounded-full p-2 hover:bg-black/60 transition-colors focus:outline-none focus:ring-2 focus:ring-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+        </div>
+        <div class="absolute top-4 right-4">
+          <button aria-label="Save for later" class="bg-black/40 text-white rounded-full p-2 hover:bg-black/60 transition-colors focus:outline-none focus:ring-2 focus:ring-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content Body -->
+      <div class="p-4 md:p-6">
+        <!-- Product Info -->
+        <div class="border-b border-light-border pb-4 mb-4 dark:border-gray-700">
+            <h1 class="text-xl md:text-2xl font-bold text-dark-text dark:text-gray-100">{{ p.name }}</h1>
+            @if(selectedVariant(); as variant) {
+              <h2 class="text-md font-medium text-medium-text dark:text-gray-400">{{ variant.name }}</h2>
+            }
+            <div class="flex justify-between items-end mt-2">
+                @if(category(); as c) {
+                    <p class="flex items-center space-x-2 text-medium-text dark:text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                        </svg>
+                        <span>{{ c.name }}</span>
+                    </p>
+                }
+                <div class="text-right">
+                    <span class="text-sm text-medium-text dark:text-gray-400">Price / {{p.unit}}</span>
+                    @if (selectedVariant()?.price || p.salePrice) {
+                      <p class="text-lg md:text-xl font-bold text-red-600 dark:text-red-400">
+                        {{ (selectedVariant()?.price || p.salePrice) | currency:'ZAR':'symbol' }}
+                        <span class="text-md font-normal text-medium-text line-through ml-2">{{ p.price | currency:'ZAR':'symbol' }}</span>
+                      </p>
+                    } @else {
+                      <p class="text-lg md:text-xl font-bold text-primary">{{ p.price | currency:'ZAR':'symbol' }}</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Variant Selector -->
+        @if(p.variants.length > 1) {
+          <div class="mb-6">
+            <h3 class="text-lg font-bold text-dark-text mb-3 dark:text-gray-100">Select Variant</h3>
+            <div class="flex flex-wrap gap-3">
+              @for(variant of p.variants; track variant.id) {
+                <button (click)="selectVariant(variant)" 
+                        [disabled]="variant.stock === 0"
+                        class="relative rounded-lg border-2 overflow-hidden transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                        [class]="selectedVariant()?.id === variant.id ? 'border-primary ring-2 ring-primary ring-offset-2 dark:ring-offset-gray-800' : 'border-transparent hover:border-primary/50'">
+                  <img [src]="variant.imageUrl" [alt]="variant.name" class="w-20 h-20 object-cover">
+                  @if(variant.stock === 0) {
+                    <div class="absolute inset-0 bg-white/70 flex items-center justify-center dark:bg-black/70">
+                        <span class="text-xs font-bold text-dark-text dark:text-gray-200">OUT</span>
+                    </div>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4 text-center my-6">
+          <div class="bg-slate-100 p-3 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+            <p class="text-sm text-medium-text dark:text-gray-400">Unit Type</p>
+            <p class="font-bold text-dark-text capitalize dark:text-gray-200">{{ p.unit }}</p>
+          </div>
+          <div class="bg-slate-100 p-3 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+            <p class="text-sm text-medium-text dark:text-gray-400">Category</p>
+            <p class="font-bold text-dark-text dark:text-gray-200">{{ category()?.name }}</p>
+          </div>
+           <div class="bg-slate-100 p-3 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+            <p class="text-sm text-medium-text dark:text-gray-400">Stock</p>
+            @if(selectedVariant()?.stock; as stock) {
+                @if(stock > 10) {
+                    <p class="font-bold text-green-600 dark:text-green-400">In Stock</p>
+                } @else if (stock > 0) {
+                    <p class="font-bold text-yellow-600 dark:text-yellow-400">Low Stock</p>
+                } @else {
+                     <p class="font-bold text-red-600 dark:text-red-400">Out of Stock</p>
+                }
+            } @else {
+                <p class="font-bold text-red-600 dark:text-red-400">Out of Stock</p>
+            }
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div>
+          <div>
+            <h3 class="text-lg font-bold text-dark-text mb-2 dark:text-gray-100">Description</h3>
+            <p class="text-medium-text leading-relaxed dark:text-gray-300">{{ p.description }}</p>
+          </div>
+          <div class="mt-6">
+            <h3 class="text-lg font-bold text-dark-text mb-2 dark:text-gray-100">Specifications</h3>
+            <ul class="space-y-2 text-medium-text dark:text-gray-300">
+              <li class="flex justify-between p-2 bg-slate-50 rounded dark:bg-gray-700/50"><span>Product ID:</span> <span class="font-mono text-dark-text dark:text-gray-200">{{ p.id }}</span></li>
+              <li class="flex justify-between p-2 bg-slate-100 rounded dark:bg-gray-700"><span>Variant ID:</span> <span class="font-mono text-dark-text dark:text-gray-200">{{ selectedVariant()?.id }}</span></li>
+              <li class="flex justify-between p-2 bg-slate-50 rounded dark:bg-gray-700/50"><span>Category ID:</span> <span class="font-mono text-dark-text dark:text-gray-200">{{ p.categoryId }}</span></li>
+              <li class="flex justify-between p-2 bg-slate-100 rounded dark:bg-gray-700"><span>Unit:</span> <span class="font-mono text-dark-text capitalize dark:text-gray-200">{{ p.unit }}</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Desktop Add to Cart -->
+         <div class="hidden md:block mt-8 pt-6 border-t border-light-border dark:border-gray-600">
+           <button 
+            (click)="onAddToCart()"
+            [disabled]="selectedVariant()?.stock === 0"
+            class="w-full relative bg-primary text-white font-bold py-3 px-4 rounded-md hover:bg-primary-hover transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white focus:ring-primary text-base dark:focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span>
+                @if (selectedVariant()?.stock === 0) {
+                    <span>Out of Stock</span>
+                } @else {
+                    <span>Add to Cart</span>
+                }
+              </span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+    
+    <!-- Sticky Footer Button for Mobile -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-sm p-4 border-t border-light-border z-10 dark:bg-gray-800/80 dark:border-gray-700">
+      <button 
+        (click)="onAddToCart()"
+        [disabled]="selectedVariant()?.stock === 0"
+        class="w-full relative bg-primary text-white font-bold py-3 px-4 rounded-md hover:bg-primary-hover transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white focus:ring-primary overflow-hidden text-base dark:focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span>
+            @if (selectedVariant()?.stock === 0) {
+                <span>Out of Stock</span>
+            } @else {
+                <span>Add to Cart</span>
+            }
+          </span>
+      </button>
+    </div>
+
+  } @else if (product() === null) {
+    <div class="text-center py-16 px-6 bg-white rounded-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+      <h3 class="text-lg font-medium text-dark-text dark:text-gray-200">Product not found</h3>
+      <p class="mt-1 text-sm text-medium-text dark:text-gray-400">
+        The product you are looking for does not exist.
+      </p>
+      <a routerLink="/shop" class="mt-4 inline-block bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors">
+        Back to Shop
+      </a>
+    </div>
+  } @else {
+     <div class="text-center py-16 px-6 bg-white rounded-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+      <h3 class="text-lg font-medium text-dark-text dark:text-gray-200">Loading Product...</h3>
+    </div>
+  }
+</div>

@@ -1,0 +1,20 @@
+<div class="flex items-center space-x-2 overflow-x-auto -mx-4 px-4">
+  <button
+    (click)="selectCategory('all')"
+    [class]="selectedCategoryId() === 'all' 
+      ? 'bg-dark-text text-white dark:bg-primary' 
+      : 'bg-slate-100 text-medium-text hover:bg-slate-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'"
+    class="flex-shrink-0 text-sm px-4 py-2 rounded-full transition-colors duration-200 font-semibold shadow-sm">
+    All Products
+  </button>
+  @for (category of categories(); track category.id) {
+    <button
+      (click)="selectCategory(category.id)"
+      [class]="selectedCategoryId() === category.id 
+        ? 'bg-dark-text text-white dark:bg-primary' 
+        : 'bg-slate-100 text-medium-text hover:bg-slate-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'"
+      class="flex-shrink-0 text-sm px-4 py-2 rounded-full transition-colors duration-200 font-semibold shadow-sm">
+      {{ category.name }}
+    </button>
+  }
+</div>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wholesale Ordering Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': 'rgb(var(--color-primary) / <alpha-value>)',
+            'primary-hover': 'rgb(var(--color-primary-hover) / <alpha-value>)',
+            'light-bg': '#f9fafb',    // gray-50
+            'light-border': '#e5e7eb',// gray-200
+            'dark-text': '#111827',   // gray-900
+            'medium-text': '#6b7281', // gray-500
+          }
+        }
+      }
+    }
+  </script>
+<style>
+  :root {
+    --color-primary: 31 41 55; /* gray-800 */
+    --color-primary-hover: 55 65 81; /* gray-700 */
+    --spinner-color: #e800ff;
+  }
+  .theme-gray {
+    --color-primary: 31 41 55;
+    --color-primary-hover: 55 65 81;
+  }
+  .theme-blue {
+    --color-primary: 37 99 235; /* blue-600 */
+    --color-primary-hover: 29 78 216; /* blue-700 */
+  }
+  .theme-green {
+    --color-primary: 5 150 105; /* emerald-600 */
+    --color-primary-hover: 4 120 87; /* emerald-700 */
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+  @keyframes slideInFromLeft {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  .animate-slide-in-left {
+    animation: slideInFromLeft 0.3s ease-out forwards;
+  }
+  @keyframes fadeInBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+  }
+  .animate-fade-in-backdrop {
+      animation: fadeInBackdrop 0.3s ease-out forwards;
+  }
+  @keyframes pulse-shadow {
+    0%, 100% { box-shadow: 0 0 0 0 theme('colors.primary/20%'); }
+    50% { box-shadow: 0 0 0 10px theme('colors.primary/0%'); }
+  }
+  .animate-pulse-shadow {
+      animation: pulse-shadow 2s infinite;
+  }
+  @keyframes subtle-bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.9); }
+  }
+  .animate-subtle-bounce {
+      animation: subtle-bounce 0.3s ease-out;
+  }
+  @keyframes slide-in-out {
+    0%, 100% { transform: translateY(100%); opacity: 0; }
+    10%, 90% { transform: translateY(0); opacity: 1; }
+  }
+  .hamburger-button {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+  }
+  .hamburger-button span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: currentColor;
+      transition: all 0.3s ease-in-out;
+      transform-origin: center;
+  }
+  .hamburger-button.open span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+  }
+  .hamburger-button.open span:nth-child(2) {
+      opacity: 0;
+      transform: translateX(-100%);
+  }
+  .hamburger-button.open span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .logo-glow {
+    position: relative;
+    display: inline-block;
+  }
+  .logo-glow::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 9999px;
+    z-index: -1;
+    background: conic-gradient(
+      var(--spinner-color) 0 90deg, 
+      transparent 91deg 120deg, 
+      var(--spinner-color) 121deg 210deg,
+      transparent 211deg 240deg,
+      var(--spinner-color) 241deg 330deg,
+      transparent 331deg 360deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+    animation: spin 1s linear infinite;
+    filter: blur(2px);
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "rxjs": "https://aistudiocdn.com/rxjs@^7.8.2?conditions=es2015",
+    "rxjs/operators": "https://aistudiocdn.com/rxjs@^7.8.2/operators?conditions=es2015",
+    "rxjs/ajax": "https://aistudiocdn.com/rxjs@^7.8.2/ajax?conditions=es2015",
+    "rxjs/webSocket": "https://aistudiocdn.com/rxjs@^7.8.2/webSocket?conditions=es2015",
+    "rxjs/testing": "https://aistudiocdn.com/rxjs@^7.8.2/testing?conditions=es2015",
+    "rxjs/fetch": "https://aistudiocdn.com/rxjs@^7.8.2/fetch?conditions=es2015",
+    "@angular/compiler": "https://next.esm.sh/@angular/compiler@^21.0.0?external=rxjs",
+    "@angular/common": "https://next.esm.sh/@angular/common@^21.0.0?external=rxjs",
+    "@angular/platform-browser": "https://next.esm.sh/@angular/platform-browser@^21.0.0?external=rxjs",
+    "@angular/core": "https://next.esm.sh/@angular/core@^21.0.0?external=rxjs",
+    "@angular/router": "https://next.esm.sh/@angular/router@^21.0.0?external=rxjs",
+    "@angular/forms": "https://next.esm.sh/@angular/forms@^21.0.0?external=rxjs",
+    "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+    "firebase/storage": "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js"
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoVBL5gI9kLmbG0CsdPXSnoGDvYibA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-light-bg text-dark-text antialiased dark:bg-gray-900 dark:text-gray-200">
+  <app-root></app-root>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "Damon’s app",
+  "description": "A responsive web application for a wholesale distributor of age-restricted retail products. It allows verified retail businesses to browse a product catalog, place wholesale orders, and manage their account.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

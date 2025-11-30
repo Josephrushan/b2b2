@@ -1,0 +1,700 @@
+<div class="space-y-8">
+  <div>
+    <h1 class="text-3xl font-bold text-dark-text dark:text-gray-100">Admin Dashboard</h1>
+    <p class="mt-1 text-medium-text dark:text-gray-400">Manage your site's content, products, and appearance.</p>
+  </div>
+
+  <!-- Admin Tabs -->
+  <div class="border-b border-light-border dark:border-gray-700">
+    <nav class="-mb-px flex space-x-6" aria-label="Tabs">
+      <button (click)="setActiveTab('dashboard')" [class]="activeTab() === 'dashboard' ? 'border-primary text-primary' : 'border-transparent text-medium-text hover:text-dark-text dark:text-gray-400 dark:hover:text-gray-200'" class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors">
+        Dashboard
+      </button>
+      <button (click)="setActiveTab('reports')" [class]="activeTab() === 'reports' ? 'border-primary text-primary' : 'border-transparent text-medium-text hover:text-dark-text dark:text-gray-400 dark:hover:text-gray-200'" class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors">
+        Reports
+      </button>
+      @if (!authService.isRestrictedAdmin()) {
+        <button (click)="setActiveTab('invoicing')" [class]="activeTab() === 'invoicing' ? 'border-primary text-primary' : 'border-transparent text-medium-text hover:text-dark-text dark:text-gray-400 dark:hover:text-gray-200'" class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors">
+          Invoicing
+        </button>
+        <button (click)="setActiveTab('appearance')" [class]="activeTab() === 'appearance' ? 'border-primary text-primary' : 'border-transparent text-medium-text hover:text-dark-text dark:text-gray-400 dark:hover:text-gray-200'" class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors">
+          Appearance
+        </button>
+      }
+    </nav>
+  </div>
+
+  <!-- Dashboard Content -->
+  @if (activeTab() === 'dashboard') {
+    <div class="space-y-8">
+      <!-- Low Stock Alerts -->
+       @if(lowStockItems().length > 0) {
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 dark:bg-yellow-900/20 dark:border-yellow-500">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-yellow-400 dark:text-yellow-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="ml-3">
+              <p class="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
+                Low Stock Alerts ({{lowStockItems().length}})
+              </p>
+              <div class="mt-2 text-sm text-yellow-600 dark:text-yellow-300">
+                <ul class="list-disc space-y-1 pl-5">
+                  @for(item of lowStockItems(); track item.id) {
+                    <li>
+                      {{item.productName}} ({{item.name}}) - <span class="font-bold">{{item.stock}} units left</span>.
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Category Management -->
+      <div class="bg-white p-5 lg:p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+        <h2 class="text-xl font-bold text-dark-text border-b border-light-border pb-3 mb-4 dark:text-gray-100 dark:border-gray-600">Manage Categories</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h3 class="font-semibold text-dark-text mb-2 dark:text-gray-200">Existing Categories</h3>
+            <ul class="space-y-2">
+              @for(category of productService.categories(); track category.id){
+                <li class="flex items-center justify-between bg-slate-50 p-2 rounded-md border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+                  <span class="text-medium-text dark:text-gray-300">{{category.name}}</span>
+                  <button (click)="deleteCategory(category.id)" [attr.aria-label]="'Delete category ' + category.name" class="text-red-500 hover:text-red-700 p-1 rounded-full transition-colors dark:hover:text-red-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-semibold text-dark-text mb-2 dark:text-gray-200">Add New Category</h3>
+            <div class="flex space-x-2">
+                <input [value]="newCategoryName()" (input)="newCategoryName.set($any($event.target).value)" (keydown.enter)="addCategory()" type="text" placeholder="New category name" class="flex-grow bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                <button (click)="addCategory()" class="bg-primary text-white font-semibold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Management -->
+      <div class="bg-white p-5 lg:p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-light-border pb-3 mb-4 dark:border-gray-600">
+          <h2 class="text-xl font-bold text-dark-text dark:text-gray-100">Manage Products</h2>
+          <button (click)="toggleNewProductForm()" class="mt-2 sm:mt-0 w-full sm:w-auto bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors">
+              {{ showNewProductForm() ? 'Cancel' : 'Add New Product' }}
+          </button>
+        </div>
+
+        <!-- Add New Product Form -->
+        @if(showNewProductForm()) {
+          <div class="mb-6 p-4 bg-slate-50 rounded-lg border border-light-border dark:bg-gray-700/20 dark:border-gray-700">
+            <form [formGroup]="newProductForm" (ngSubmit)="submitNewProduct()" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <input formControlName="name" placeholder="Product Name" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-gray-200">
+                  <select formControlName="categoryId" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-gray-200">
+                      <option value="" disabled>Select a Category</option>
+                      @for(cat of productService.categories(); track cat.id) { <option [value]="cat.id">{{cat.name}}</option> }
+                  </select>
+                  <div class="md:col-span-2">
+                    <textarea formControlName="description" placeholder="Product Description" rows="3" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-gray-200"></textarea>
+                  </div>
+                  <input formControlName="price" type="number" placeholder="Regular Price" step="0.01" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-gray-200">
+                  <input formControlName="salePrice" type="number" placeholder="Sale Price (Optional)" step="0.01" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-gray-200">
+                  <input formControlName="costPrice" type="number" placeholder="Cost Price" step="0.01" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-gray-200">
+                  <input formControlName="stock" type="number" placeholder="Stock" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-gray-200">
+                  <select formControlName="unit" class="bg-white p-3 rounded-md w-full border border-light-border text-dark-text focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-gray-200">
+                      <option value="case">Case</option> <option value="box">Box</option> <option value="display">Display</option>
+                  </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Product Image (for first variant)</label>
+                <input type="file" (change)="onFileSelected($event, 'product')" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                @if (newProductImagePreview()) { <img [src]="newProductImagePreview()" alt="Image Preview" class="mt-2 h-24 w-24 object-cover rounded-md border border-light-border dark:border-gray-600"> }
+              </div>
+              <div class="flex justify-end space-x-3 pt-4 border-t border-light-border dark:border-gray-600">
+                  <button type="button" (click)="resetNewProductForm()" class="bg-slate-100 text-medium-text font-semibold px-4 py-2 rounded-md hover:bg-slate-200 transition-colors dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">Reset</button>
+                  <button type="submit" [disabled]="newProductForm.invalid || isSavingNewProduct()" class="bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors disabled:opacity-50">
+                    @if(isSavingNewProduct()) {
+                      <span class="flex items-center">
+                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        Saving...
+                      </span>
+                    } @else {
+                      <span>Save Product</span>
+                    }
+                  </button>
+              </div>
+            </form>
+          </div>
+        }
+
+        <!-- Filters -->
+        <div class="my-6 p-4 bg-slate-50 rounded-lg border border-light-border dark:bg-gray-700/20 dark:border-gray-700">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <!-- Category Filter -->
+            <div class="lg:col-span-1">
+              <label for="category-filter" class="block text-sm font-medium text-dark-text dark:text-gray-300">Category</label>
+              <select id="category-filter" [value]="filterCategory()" (change)="onCategoryFilterChange($event)" class="mt-1 block w-full bg-white p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                <option value="all">All Categories</option>
+                @for(cat of productService.categories(); track cat.id) {
+                  <option [value]="cat.id">{{cat.name}}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Price Range Filter -->
+            <div class="lg:col-span-2">
+              <label for="price-range" class="flex justify-between text-sm font-medium text-dark-text dark:text-gray-300">
+                <span>Max Price</span>
+                <span class="font-semibold">{{ filterPriceMax() | currency:'ZAR':'symbol' }}</span>
+              </label>
+              <input id="price-range" type="range" [min]="0" [max]="maxPrice()" [value]="filterPriceMax()" (input)="onPriceFilterChange($event)" class="mt-1 w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary dark:bg-gray-600">
+            </div>
+
+            <!-- Stock Level Filter -->
+            <div class="lg:col-span-1">
+              <label class="block text-sm font-medium text-dark-text dark:text-gray-300 mb-1">Stock Status</label>
+              <div class="flex items-center space-x-1 rounded-lg bg-slate-200 p-1 w-full text-center dark:bg-gray-900/50">
+                <button (click)="setStockFilter('all')" class="w-full px-1 py-1 text-xs font-semibold rounded-md transition-colors" [class]="filterStockStatus() === 'all' ? 'bg-white text-primary shadow dark:bg-gray-700' : 'text-medium-text dark:text-gray-300'">All</button>
+                <button (click)="setStockFilter('inStock')" class="w-full px-1 py-1 text-xs font-semibold rounded-md transition-colors" [class]="filterStockStatus() === 'inStock' ? 'bg-white text-primary shadow dark:bg-gray-700' : 'text-medium-text dark:text-gray-300'">In Stock</button>
+                <button (click)="setStockFilter('lowStock')" class="w-full px-1 py-1 text-xs font-semibold rounded-md transition-colors" [class]="filterStockStatus() === 'lowStock' ? 'bg-white text-primary shadow dark:bg-gray-700' : 'text-medium-text dark:text-gray-300'">Low</button>
+                <button (click)="setStockFilter('outOfStock')" class="w-full px-1 py-1 text-xs font-semibold rounded-md transition-colors" [class]="filterStockStatus() === 'outOfStock' ? 'bg-white text-primary shadow dark:bg-gray-700' : 'text-medium-text dark:text-gray-300'">Out</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 flex justify-end">
+              <button (click)="resetFilters()" class="text-sm font-semibold text-primary hover:underline">Reset Filters</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product List -->
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[800px] text-sm text-left text-medium-text dark:text-gray-300">
+            <thead class="text-xs text-dark-text uppercase bg-slate-100 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th class="px-4 py-3 rounded-l-lg">Image</th>
+                <th class="px-4 py-3">Name</th>
+                <th class="px-4 py-3">Price</th>
+                <th class="px-4 py-3">Margin</th>
+                <th class="px-4 py-3">Stock</th>
+                <th class="px-4 py-3 text-center rounded-r-lg">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of filteredProducts(); track product.id) {
+                <tr class="bg-white hover:bg-slate-50 transition-colors duration-200 border-b border-light-border last:border-b-0 dark:bg-gray-800 dark:hover:bg-gray-700/50 dark:border-gray-700">
+                  <td class="px-4 py-2"><img [src]="product.variants[0]?.imageUrl" [alt]="product.name" class="w-12 h-12 object-cover rounded-md"></td>
+                  <th class="px-4 py-2 font-medium text-dark-text whitespace-nowrap dark:text-gray-100">
+                    <p>{{product.name}}</p>
+                    <p class="text-xs text-medium-text">{{product.variants.length}} variant(s)</p>
+                  </th>
+                  <td class="px-4 py-2 font-mono">
+                    @if(product.variants[0]?.price || product.salePrice) {
+                      <span class="text-red-600 dark:text-red-400">{{(product.variants[0]?.price || product.salePrice) | currency:'ZAR':'symbol'}}</span>
+                      <span class="line-through text-xs ml-1">{{product.price | currency:'ZAR':'symbol'}}</span>
+                    } @else {
+                      {{product.price | currency:'ZAR':'symbol'}}
+                    }
+                     / {{product.unit}}
+                  </td>
+                  <td class="px-4 py-2 font-semibold">
+                      @if(calculateMargin(product.variants[0], product); as margin) {
+                        <span 
+                          [class]="margin >= 50 ? 'text-green-600' : margin >= 25 ? 'text-yellow-600' : 'text-red-600'"
+                          [class.dark:text-green-400]="margin >= 50"
+                          [class.dark:text-yellow-400]="margin >= 25 && margin < 50"
+                          [class.dark:text-red-400]="margin < 25"
+                        >{{ margin | number:'1.0-1' }}%</span>
+                      } @else {
+                        <span class="text-medium-text">N/A</span>
+                      }
+                  </td>
+                  <td class="px-4 py-2">
+                    @if(product.variants.length > 1) {
+                       <span>{{ calculateTotalStock(product) }} (total)</span>
+                    } @else if (product.variants.length === 1) {
+                      <input type="number" [value]="product.variants[0].stock" (change)="updateStock(product.id, product.variants[0].id, $event)" class="w-20 bg-slate-100 p-2 rounded-md border border-light-border focus:ring-primary focus:border-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                    } @else {
+                      <span class="text-medium-text">N/A</span>
+                    }
+                  </td>
+                  <td class="px-4 py-2 text-center">
+                    <div class="flex items-center justify-center space-x-2">
+                      <button (click)="startEditing(product)" [attr.aria-label]="'Edit ' + product.name" class="text-primary hover:text-primary-hover p-2 rounded-lg transition-colors hover:bg-primary/10">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" /><path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" /></svg>
+                      </button>
+                      <button (click)="deleteProduct(product.id)" [attr.aria-label]="'Delete ' + product.name" class="text-red-500 hover:text-red-700 p-2 rounded-lg transition-colors hover:bg-red-100 dark:hover:text-red-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty { <tr><td colspan="6" class="text-center py-10">No products match the current filters.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Reports Content -->
+  @if (activeTab() === 'reports') {
+    <div class="space-y-8">
+      <!-- Key Metrics -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h3 class="text-sm font-medium text-medium-text dark:text-gray-400">Total Revenue</h3>
+          <p class="mt-2 text-3xl font-bold text-dark-text dark:text-gray-100">{{ reportMetrics().totalRevenue | currency:'ZAR':'symbol' }}</p>
+          <p class="text-xs text-medium-text mt-1 dark:text-gray-400">from {{ reportMetrics().totalOrders }} completed orders</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h3 class="text-sm font-medium text-medium-text dark:text-gray-400">Total Profit</h3>
+          <p class="mt-2 text-3xl font-bold text-green-600 dark:text-green-400">{{ reportMetrics().totalProfit | currency:'ZAR':'symbol' }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h3 class="text-sm font-medium text-medium-text dark:text-gray-400">Average Order Value</h3>
+          <p class="mt-2 text-3xl font-bold text-dark-text dark:text-gray-100">{{ reportMetrics().averageOrderValue | currency:'ZAR':'symbol' }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h3 class="text-sm font-medium text-medium-text dark:text-gray-400">Profit Margin</h3>
+          <p class="mt-2 text-3xl font-bold text-dark-text dark:text-gray-100">
+            @if(reportMetrics().totalRevenue > 0) {
+              {{ (reportMetrics().totalProfit / reportMetrics().totalRevenue) * 100 | number:'1.1-2' }}%
+            } @else {
+              N/A
+            }
+          </p>
+        </div>
+      </div>
+
+      <!-- Top Products -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white p-5 lg:p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h2 class="text-xl font-bold text-dark-text border-b border-light-border pb-3 mb-4 dark:text-gray-100 dark:border-gray-600">Top Products by Revenue</h2>
+          <ul class="space-y-3">
+            @for(product of topProducts().byRevenue; track product.name) {
+              <li class="flex items-center space-x-4">
+                <img [src]="product.imageUrl" [alt]="product.name" class="w-12 h-12 object-cover rounded-md flex-shrink-0">
+                <div class="flex-grow">
+                  <p class="font-semibold text-dark-text dark:text-gray-200">{{ product.name }}</p>
+                  <p class="text-sm text-medium-text dark:text-gray-400">{{ product.quantity }} units sold</p>
+                </div>
+                <p class="font-semibold text-dark-text text-right dark:text-gray-200">{{ product.revenue | currency:'ZAR':'symbol' }}</p>
+              </li>
+            } @empty {
+              <p class="text-medium-text text-center py-6 dark:text-gray-400">No sales data yet.</p>
+            }
+          </ul>
+        </div>
+        <div class="bg-white p-5 lg:p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h2 class="text-xl font-bold text-dark-text border-b border-light-border pb-3 mb-4 dark:text-gray-100 dark:border-gray-600">Top Products by Profit</h2>
+          <ul class="space-y-3">
+            @for(product of topProducts().byProfit; track product.name) {
+              <li class="flex items-center space-x-4">
+                <img [src]="product.imageUrl" [alt]="product.name" class="w-12 h-12 object-cover rounded-md flex-shrink-0">
+                <div class="flex-grow">
+                  <p class="font-semibold text-dark-text dark:text-gray-200">{{ product.name }}</p>
+                  <p class="text-sm text-medium-text dark:text-gray-400">{{ product.quantity }} units sold</p>
+                </div>
+                <p class="font-semibold text-green-600 text-right dark:text-green-400">{{ product.profit | currency:'ZAR':'symbol' }}</p>
+              </li>
+            } @empty {
+              <p class="text-medium-text text-center py-6 dark:text-gray-400">No sales data yet.</p>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Invoicing Content -->
+  @if (activeTab() === 'invoicing') {
+    <div class="space-y-8">
+      <form [formGroup]="invoicingForm" (ngSubmit)="saveInvoicingSettings()">
+        <!-- Invoice & Receipt Settings -->
+        <div class="bg-white p-5 lg:p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h2 class="text-xl font-bold text-dark-text border-b border-light-border pb-3 mb-4 dark:text-gray-100 dark:border-gray-600">Invoice & Receipt Settings</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Text Settings -->
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Invoice Logo</label>
+                <input type="file" (change)="onFileSelected($event, 'invoiceLogo')" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                @if (invoiceLogoPreview()) { <img [src]="invoiceLogoPreview()" alt="Invoice Logo Preview" class="mt-2 h-16 w-auto bg-slate-100 p-1 rounded-md border border-light-border dark:bg-gray-700 dark:border-gray-600"> }
+              </div>
+              <div>
+                <label for="receiptHeader" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Receipt Header</label>
+                <textarea id="receiptHeader" formControlName="receiptHeader" rows="4" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200"></textarea>
+              </div>
+              <div>
+                <label for="receiptFooter" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Receipt Footer</label>
+                <textarea id="receiptFooter" formControlName="receiptFooter" rows="3" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200"></textarea>
+              </div>
+            </div>
+            <!-- Payment Instructions -->
+            <div class="space-y-4 bg-slate-50 p-4 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+              <h3 class="font-semibold text-dark-text dark:text-gray-200">Payment Information (for Invoices)</h3>
+              <input formControlName="bankName" placeholder="Bank Name" class="w-full bg-white p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+              <input formControlName="accountName" placeholder="Account Name" class="w-full bg-white p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+              <input formControlName="accountNumber" placeholder="Account Number" class="w-full bg-white p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+              <input formControlName="branchCode" placeholder="Branch Code" class="w-full bg-white p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+            </div>
+          </div>
+        </div>
+
+        <!-- Invoice Labels -->
+        <div class="mt-8 bg-white p-5 lg:p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+            <h2 class="text-xl font-bold text-dark-text border-b border-light-border pb-3 mb-4 dark:text-gray-100 dark:border-gray-600">Invoice Labels & Text</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <div>
+                    <label for="invoiceTitle" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Main Title</label>
+                    <input id="invoiceTitle" formControlName="invoiceTitle" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                <div>
+                    <label for="invoiceBillToLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">'Bill To' Label</label>
+                    <input id="invoiceBillToLabel" formControlName="invoiceBillToLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                 <div>
+                    <label for="invoicePaymentMethodLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">'Payment Method' Label</label>
+                    <input id="invoicePaymentMethodLabel" formControlName="invoicePaymentMethodLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                 <div>
+                    <label for="invoiceItemLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Table Header: Item</label>
+                    <input id="invoiceItemLabel" formControlName="invoiceItemLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                <div>
+                    <label for="invoiceQuantityLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Table Header: Quantity</label>
+                    <input id="invoiceQuantityLabel" formControlName="invoiceQuantityLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                 <div>
+                    <label for="invoiceUnitPriceLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Table Header: Unit Price</label>
+                    <input id="invoiceUnitPriceLabel" formControlName="invoiceUnitPriceLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                 <div>
+                    <label for="invoiceTotalLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Table Header: Total</label>
+                    <input id="invoiceTotalLabel" formControlName="invoiceTotalLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                 <div>
+                    <label for="invoiceSubtotalLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">'Subtotal' Label</label>
+                    <input id="invoiceSubtotalLabel" formControlName="invoiceSubtotalLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                 <div>
+                    <label for="invoiceShippingLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">'Shipping' Label</label>
+                    <input id="invoiceShippingLabel" formControlName="invoiceShippingLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                 <div>
+                    <label for="invoiceGrandTotalLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">'Grand Total' Label</label>
+                    <input id="invoiceGrandTotalLabel" formControlName="invoiceGrandTotalLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="invoicePaymentInstructionsLabel" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">'Payment Instructions' Title</label>
+                    <input id="invoicePaymentInstructionsLabel" formControlName="invoicePaymentInstructionsLabel" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Online Payment Gateway -->
+        <div class="mt-8 bg-white p-5 lg:p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h2 class="text-xl font-bold text-dark-text border-b border-light-border pb-3 mb-4 dark:text-gray-100 dark:border-gray-600">Online Payment Gateway</h2>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-md border border-light-border dark:bg-gray-700/50 dark:border-gray-700">
+              <div>
+                <label for="onlinePaymentsEnabled" class="font-medium text-dark-text dark:text-gray-200">Enable Credit Card Payments</label>
+                <p class="text-xs text-medium-text dark:text-gray-400">Allow customers to pay with a credit card at checkout.</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="onlinePaymentsEnabled" formControlName="onlinePaymentsEnabled" class="sr-only peer">
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+              </label>
+            </div>
+            @if(invoicingForm.get('onlinePaymentsEnabled')?.value) {
+              <div class="p-4 border-t border-light-border dark:border-gray-600 space-y-4">
+                <input id="apiKey" formControlName="apiKey" type="text" placeholder="API Key (pk_live_...)" class="w-full bg-slate-100 p-2 rounded-md border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-gray-200">
+                <input id="secretKey" formControlName="secretKey" type="password" placeholder="Secret Key (sk_live_...)" class="w-full bg-slate-100 p-2 rounded-md border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-gray-200">
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end pt-4 border-t border-light-border dark:border-gray-600">
+            <button type="submit" [disabled]="invoicingForm.invalid" class="bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors disabled:opacity-50">Save All Invoicing Settings</button>
+        </div>
+
+      </form>
+    </div>
+  }
+
+  <!-- Appearance Content -->
+  @if (activeTab() === 'appearance') {
+     <div class="space-y-8">
+      <form [formGroup]="appearanceForm" (ngSubmit)="saveAppearanceSettings()">
+        <div class="bg-white p-5 lg:p-6 rounded-lg shadow-lg border border-light-border dark:bg-gray-800 dark:border-gray-700">
+          <h2 class="text-xl font-bold text-dark-text border-b border-light-border pb-3 mb-4 dark:text-gray-100 dark:border-gray-600">Appearance & Branding</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+            <!-- Col 1 -->
+            <div class="space-y-6">
+              <div>
+                <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">App Favicon</label>
+                <div class="flex items-center gap-4">
+                  <input type="file" (change)="onFileSelected($event, 'favicon')" accept="image/png, image/x-icon, image/svg+xml" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                  @if(siteConfigService.faviconUrl(); as faviconUrl) { 
+                    <img [src]="faviconUrl" alt="Favicon Preview" class="h-8 w-8 object-contain rounded-md border border-light-border dark:border-gray-600"> 
+                  }
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Company Logo (Header)</label>
+                <div class="flex items-center gap-4">
+                  <input type="file" (change)="onFileSelected($event, 'logo')" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                  @if(siteConfigService.logoUrl(); as logoUrl) { <img [src]="logoUrl" alt="Logo Preview" class="h-12 w-auto bg-slate-100 p-1 rounded-md border border-light-border dark:bg-gray-700 dark:border-gray-600"> }
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Login Page Logo</label>
+                <div class="flex items-center gap-4">
+                  <input type="file" (change)="onFileSelected($event, 'authLogo')" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                  @if(siteConfigService.authLogoUrl(); as authLogoUrl) { <img [src]="authLogoUrl" alt="Auth Logo Preview" class="h-12 w-auto bg-slate-100 p-1 rounded-md border border-light-border dark:bg-gray-700 dark:border-gray-600"> }
+                </div>
+                <p class="text-xs text-medium-text mt-1 dark:text-gray-400">If not set, the main Company Logo will be used.</p>
+              </div>
+              <div>
+                <label for="authMessage" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Login Page Message</label>
+                <input id="authMessage" formControlName="authMessage" type="text" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+              </div>
+               <div>
+                <label for="whatsappNumber" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">WhatsApp Business Number</label>
+                <input id="whatsappNumber" formControlName="whatsappNumber" type="text" placeholder="e.g., 15551234567" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+              </div>
+            </div>
+            <!-- Col 2 -->
+            <div class="space-y-6">
+              <div>
+                <label class="block text-sm font-medium text-dark-text mb-2 dark:text-gray-300">Theme & Colors</label>
+                <div class="p-4 bg-slate-50 rounded-lg border border-light-border dark:bg-gray-700/50 dark:border-gray-700 space-y-4">
+                  <div class="flex items-center gap-4">
+                      <div class="flex space-x-2">
+                          <button type="button" (click)="setTheme('gray')" class="p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-800" [class.ring-gray-500]="siteConfigService.theme() === 'gray' && !customPrimaryColor()"><span class="block w-8 h-8 rounded-full bg-gray-800"></span></button>
+                          <button type="button" (click)="setTheme('blue')" class="p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-800" [class.ring-blue-500]="siteConfigService.theme() === 'blue' && !customPrimaryColor()"><span class="block w-8 h-8 rounded-full bg-blue-600"></span></button>
+                          <button type="button" (click)="setTheme('green')" class="p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-800" [class.ring-green-500]="siteConfigService.theme() === 'green' && !customPrimaryColor()"><span class="block w-8 h-8 rounded-full bg-emerald-600"></span></button>
+                      </div>
+                      <div class="h-8 border-l border-light-border dark:border-gray-600"></div>
+                      <div class="flex items-center gap-2">
+                          <input type="color" [value]="customPrimaryColor() || '#313c4e'" (input)="onColorChange($event)" class="w-10 h-10 p-0 border-2 rounded-lg cursor-pointer bg-white dark:bg-gray-700" [class.ring-2]="customPrimaryColor()" [style.borderColor]="customPrimaryColor() || 'transparent'">
+                          <div>
+                              <p class="text-sm font-medium text-dark-text dark:text-gray-300">Custom</p>
+                              @if(customPrimaryColor()) {
+                                  <button type="button" (click)="clearCustomColor()" class="text-xs text-red-500 hover:underline">Clear</button>
+                              }
+                          </div>
+                      </div>
+                  </div>
+                </div>
+              </div>
+               <div>
+                <h3 class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Color Mode</h3>
+                <div class="flex items-center space-x-2 rounded-lg bg-slate-100 p-1 w-fit dark:bg-gray-700">
+                  <button type="button" (click)="setColorMode('light')" class="px-3 py-1 text-sm font-semibold rounded-md transition-colors" [class]="siteConfigService.colorMode() === 'light' ? 'bg-white text-primary shadow' : 'text-medium-text dark:text-gray-300'">Light</button>
+                  <button type="button" (click)="setColorMode('dark')" class="px-3 py-1 text-sm font-semibold rounded-md transition-colors" [class]="siteConfigService.colorMode() === 'dark' ? 'bg-gray-900 text-white shadow' : 'text-medium-text dark:text-gray-300'">Dark</button>
+                </div>
+              </div>
+              
+               <!-- Splash Screen Background -->
+              <div class="space-y-2 pt-4 border-t border-light-border dark:border-gray-700">
+                <h3 class="block text-lg font-bold text-dark-text mb-2 dark:text-gray-100">Splash Screen</h3>
+                <label class="block text-sm font-medium text-dark-text dark:text-gray-300">Background</label>
+                <div class="flex items-center space-x-2 rounded-lg bg-slate-100 p-1 w-fit dark:bg-gray-700">
+                  <label class="px-3 py-1 text-sm font-semibold rounded-md transition-colors cursor-pointer" [class]="appearanceForm.get('splashBackgroundType')?.value === 'image' ? 'bg-white text-primary shadow dark:bg-gray-900' : 'text-medium-text dark:text-gray-300'">
+                    <input type="radio" formControlName="splashBackgroundType" value="image" class="sr-only"> Image
+                  </label>
+                  <label class="px-3 py-1 text-sm font-semibold rounded-md transition-colors cursor-pointer" [class]="appearanceForm.get('splashBackgroundType')?.value === 'color' ? 'bg-white text-primary shadow dark:bg-gray-900' : 'text-medium-text dark:text-gray-300'">
+                    <input type="radio" formControlName="splashBackgroundType" value="color" class="sr-only"> Color
+                  </label>
+                </div>
+                
+                @if (appearanceForm.get('splashBackgroundType')?.value === 'image') {
+                  <div class="pt-2">
+                    <div class="flex items-center gap-4">
+                      <input type="file" (change)="onFileSelected($event, 'hero')" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                      <img [src]="siteConfigService.heroImageUrl()" alt="Hero Image Preview" class="h-12 w-auto object-cover rounded-md border border-light-border dark:border-gray-600">
+                    </div>
+                  </div>
+                } @else {
+                   <div class="pt-2">
+                    <div class="flex items-center gap-2">
+                      <input type="color" formControlName="splashBackgroundColor" class="w-10 h-10 p-0 border-none rounded-lg cursor-pointer">
+                      <input type="text" formControlName="splashBackgroundColor" class="bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                    </div>
+                  </div>
+                }
+                 <div class="pt-2">
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Spinner Color</label>
+                  <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                      <label class="relative w-10 h-10 p-0 border-2 rounded-lg cursor-pointer bg-white dark:bg-gray-700" [style.borderColor]="appearanceForm.get('splashSpinnerColor')?.value || 'transparent'">
+                        <input type="color" [value]="appearanceForm.get('splashSpinnerColor')?.value || '#e800ff'" (input)="appearanceForm.get('splashSpinnerColor')?.setValue($any($event.target).value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <div class="w-full h-full rounded-[5px]" [style.backgroundColor]="appearanceForm.get('splashSpinnerColor')?.value || '#f1f5f9'"></div>
+                      </label>
+                      <span class="w-28 p-2 rounded-md border border-light-border text-sm text-center bg-slate-50 text-medium-text dark:border-gray-600 dark:bg-gray-900/50 dark:text-gray-400">
+                        {{ appearanceForm.get('splashSpinnerColor')?.value || 'Default' }}
+                      </span>
+                    </div>
+                    <button type="button" (click)="appearanceForm.get('splashSpinnerColor')?.setValue(null)" class="text-sm font-semibold text-red-500 hover:underline">
+                        Clear
+                    </button>
+                  </div>
+                  <p class="text-xs text-medium-text mt-1 dark:text-gray-400">Set the color of the spinning animation. Clear to use default.</p>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Promo Banner Image (Shop)</label>
+                <div class="flex items-center gap-4">
+                  <input type="file" (change)="onFileSelected($event, 'promoBanner')" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                  <img [src]="siteConfigService.promoBannerImageUrl()" alt="Promo Banner Preview" class="h-12 w-auto object-cover rounded-md border border-light-border dark:border-gray-600">
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Shop Page Image</label>
+                <div class="flex items-center gap-4">
+                  <input type="file" (change)="onFileSelected($event, 'shopPageImage')" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                  @if(siteConfigService.shopPageImageUrl(); as imageUrl) {
+                    <img [src]="imageUrl" alt="Shop Page Image Preview" class="h-12 w-auto object-cover rounded-md border border-light-border dark:border-gray-600">
+                  }
+                </div>
+                 <p class="text-xs text-medium-text mt-1 dark:text-gray-400">Add an optional image to display on the shop page.</p>
+              </div>
+              <div>
+                <label for="shopTitle" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Shop Page Title</label>
+                <textarea id="shopTitle" formControlName="shopTitle" rows="2" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="mt-8 pt-6 border-t border-light-border dark:border-gray-600">
+            <h2 class="text-xl font-bold text-dark-text mb-4 dark:text-gray-100">Splash Screen Content</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+              <div class="space-y-6">
+                <div>
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Splash Screen Title</label>
+                  <div class="flex items-center space-x-2 rounded-lg bg-slate-100 p-1 w-fit mb-2 dark:bg-gray-700">
+                      <label class="px-3 py-1 text-sm font-semibold rounded-md transition-colors cursor-pointer" [class]="appearanceForm.get('splashTitleType')?.value === 'text' ? 'bg-white text-primary shadow dark:bg-gray-900' : 'text-medium-text dark:text-gray-300'">
+                          <input type="radio" formControlName="splashTitleType" value="text" class="sr-only"> Text
+                      </label>
+                      <label class="px-3 py-1 text-sm font-semibold rounded-md transition-colors cursor-pointer" [class]="appearanceForm.get('splashTitleType')?.value === 'svg' ? 'bg-white text-primary shadow dark:bg-gray-900' : 'text-medium-text dark:text-gray-300'">
+                          <input type="radio" formControlName="splashTitleType" value="svg" class="sr-only"> SVG Image
+                      </label>
+                  </div>
+                  @if (appearanceForm.get('splashTitleType')?.value === 'text') {
+                      <textarea formControlName="splashTitle" rows="2" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200"></textarea>
+                      <p class="text-xs text-medium-text mt-1 dark:text-gray-400">Use &lt;span class="text-primary"&gt;...&lt;/span&gt; to highlight text.</p>
+                  } @else {
+                      <div class="flex items-center gap-4">
+                          <input type="file" (change)="onFileSelected($event, 'splashTitleSvg')" accept="image/svg+xml" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+                          @if(siteConfigService.splashTitleSvgUrl(); as svgUrl) {
+                              <img [src]="svgUrl" alt="Title SVG Preview" class="h-10 w-auto bg-slate-100 p-1 rounded-md border border-light-border dark:bg-gray-700 dark:border-gray-600">
+                          }
+                      </div>
+                  }
+                </div>
+              </div>
+              <div class="space-y-6">
+                <div>
+                  <label for="splashSubtitle" class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Splash Screen Subtitle</label>
+                  <textarea id="splashSubtitle" formControlName="splashSubtitle" rows="2" class="w-full bg-slate-100 p-2 rounded-md border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-6 pt-4 border-t border-light-border dark:border-gray-600">
+            <div class="flex justify-end items-center gap-4">
+              <button type="submit" [disabled]="appearanceForm.invalid || isSavingAppearance()" class="bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors disabled:opacity-50 w-52">
+                @if (isSavingAppearance()) {
+                  <span class="flex items-center justify-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span>Saving...</span>
+                  </span>
+                } @else {
+                  <span>Save Appearance Settings</span>
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+     </div>
+  }
+</div>
+
+<!-- Edit Product Modal -->
+@if (editingProduct(); as product) {
+  <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" (click)="cancelEditing()">
+    <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col dark:bg-gray-800" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between p-4 border-b border-light-border dark:border-gray-700 flex-shrink-0">
+        <h3 class="text-xl font-bold text-dark-text dark:text-gray-100">Edit Product</h3>
+        <button (click)="cancelEditing()" aria-label="Close edit product modal" class="text-2xl font-bold text-medium-text hover:text-dark-text dark:text-gray-400 dark:hover:text-gray-100">&times;</button>
+      </div>
+      <form [formGroup]="editProductForm" (ngSubmit)="saveEdit()" class="flex flex-col flex-grow overflow-hidden">
+        <div class="p-6 overflow-y-auto flex-grow">
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Product Name</label>
+                  <input formControlName="name" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Category</label>
+                  <select formControlName="categoryId" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                      @for(cat of productService.categories(); track cat.id) { <option [value]="cat.id">{{cat.name}}</option> }
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Description</label>
+                  <textarea formControlName="description" rows="3" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Regular Price</label>
+                  <input formControlName="price" type="number" step="0.01" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Sale Price</label>
+                  <input formControlName="salePrice" type="number" step="0.01" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Cost Price</label>
+                  <input formControlName="costPrice" type="number" step="0.01" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Stock Quantity</label>
+                  <input formControlName="stock" type="number" class="bg-white p-3 rounded-md w-full border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Unit</label>
+                  <select formControlName="unit" class="bg-white p-3 rounded-md w-full border border-light-border text-dark-text focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                      <option value="case">Case</option> <option value="box">Box</option> <option value="display">Display</option>
+                  </select>
+                </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-dark-text mb-1 dark:text-gray-300">Product Image (First Variant)</label>
+              <input type="file" (change)="onFileSelected($event, 'editProduct')" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20">
+              @if (editProductImagePreview()) { <img [src]="editProductImagePreview()" alt="Image Preview" class="mt-2 h-24 w-24 object-cover rounded-md border border-light-border dark:border-gray-600"> }
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end space-x-3 p-4 border-t border-light-border bg-slate-50 rounded-b-lg dark:bg-gray-900/50 dark:border-gray-700 flex-shrink-0">
+            <button type="button" (click)="cancelEditing()" class="bg-slate-200 text-medium-text font-semibold px-4 py-2 rounded-md hover:bg-slate-300 transition-colors dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">Cancel</button>
+            <button type="submit" [disabled]="editProductForm.invalid" class="bg-primary text-white font-bold py-2 px-4 rounded-md hover:bg-primary-hover transition-colors disabled:opacity-50">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
